@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from ..services.eeg_processor import generate_mock_eeg, compute_band_power, compute_spectrogram, compute_brain_state, compute_correlation, SAMPLE_RATE
+from ..services.eeg_processor import generate_mock_eeg, compute_band_power, compute_spectrogram, compute_brain_state, compute_correlation, compute_heatmap, SAMPLE_RATE
 
 router = APIRouter(prefix="/eeg", tags=["eeg"])
 
@@ -26,6 +26,13 @@ async def spectrogram(channel: str):
     data = generate_mock_eeg(5.0)
     if channel in data['data']:
         return {'channel': channel, 'spectrogram': compute_spectrogram(data['data'][channel], SAMPLE_RATE)}
+    return {'error': 'Channel not found'}
+
+@router.get("/heatmap/{channel}")
+async def heatmap(channel: str, duration: float = 10.0, window: float = 0.5):
+    data = generate_mock_eeg(duration)
+    if channel in data['data']:
+        return {'channel': channel, **compute_heatmap(data['data'][channel], SAMPLE_RATE, window)}
     return {'error': 'Channel not found'}
 
 @router.get("/correlation/{channel}")

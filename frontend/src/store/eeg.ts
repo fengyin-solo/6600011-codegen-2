@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { EEGData, BandPower, BrainState, CorrelationData, Recording, RecordingFrame, PlaybackState } from '../types';
+import { EEGData, BandPower, BrainState, CorrelationData, Recording, RecordingFrame, PlaybackState, HeatmapData } from '../types';
 
 const STORAGE_KEY = 'eeg_recordings';
 
@@ -25,6 +25,8 @@ interface EEGState {
   isStreaming: boolean;
   brainState: BrainState | null;
   correlationData: CorrelationData | null;
+  heatmapData: HeatmapData | null;
+  heatmapDuration: number;
   isRecording: boolean;
   recordingStartTime: number;
   currentRecordingFrames: RecordingFrame[];
@@ -38,6 +40,8 @@ interface EEGState {
   setStreaming: (v: boolean) => void;
   setBrainState: (s: BrainState | null) => void;
   setCorrelationData: (c: CorrelationData | null) => void;
+  setHeatmapData: (d: HeatmapData | null) => void;
+  setHeatmapDuration: (d: number) => void;
   startRecording: () => void;
   stopRecording: (name: string) => void;
   addRecordingFrame: (eeg: EEGData, bands: BandPower, brainState: BrainState) => void;
@@ -56,6 +60,8 @@ export const useEEGStore = create<EEGState>((set, get) => ({
   isStreaming: false,
   brainState: null,
   correlationData: null,
+  heatmapData: null,
+  heatmapDuration: 10,
   isRecording: false,
   recordingStartTime: 0,
   currentRecordingFrames: [],
@@ -73,6 +79,8 @@ export const useEEGStore = create<EEGState>((set, get) => ({
   setStreaming: (v) => set({ isStreaming: v }),
   setBrainState: (s) => set({ brainState: s }),
   setCorrelationData: (c) => set({ correlationData: c }),
+  setHeatmapData: (d) => set({ heatmapData: d }),
+  setHeatmapDuration: (d) => set({ heatmapDuration: d }),
   startRecording: () => {
     const { selectedChannel } = get();
     set({

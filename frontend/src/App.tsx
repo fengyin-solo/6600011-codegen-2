@@ -4,6 +4,7 @@ import { BandPowerChart } from './components/BandPowerChart';
 import { ChannelSelector } from './components/ChannelSelector';
 import { BrainStateDashboard } from './components/BrainStateDashboard';
 import { CorrelationChart } from './components/CorrelationChart';
+import { SpectrumHeatmap } from './components/SpectrumHeatmap';
 import { RecordingPanel } from './components/RecordingPanel';
 
 const App: React.FC = () => (
@@ -19,6 +20,7 @@ const App: React.FC = () => (
       <div style={{ display: 'flex', flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 600px', minWidth: 0 }}>
           <WaveformChart />
+          <SpectrumHeatmap />
           <BandPowerChart />
           <CorrelationChart />
         </div>

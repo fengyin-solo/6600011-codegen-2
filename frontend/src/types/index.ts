@@ -27,6 +27,15 @@ export interface RecordingFrame {
   brainState: BrainState;
 }
 
+export interface HeatmapData {
+  channel: string;
+  timeLabels: number[];
+  bandNames: string[];
+  heatmap: Record<string, number[]>;
+  anomalies: Record<string, boolean[]>;
+  windowSec: number;
+}
+
 export interface Recording {
   id: string;
   name: string;

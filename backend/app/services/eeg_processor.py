@@ -62,6 +62,48 @@ def compute_brain_state(channel_data: list, sample_rate: int) -> dict:
         'timestamp': int(time.time() * 1000)
     }
 
+def compute_heatmap(channel_data: list, sample_rate: int, window_sec: float = 0.5) -> dict:
+    arr = np.array(channel_data)
+    window_samples = int(sample_rate * window_sec)
+    n_windows = max(1, len(arr) // window_samples)
+    band_names = list(BANDS.keys())
+    heatmap = {b: [] for b in band_names}
+    time_labels = []
+    all_powers = {b: [] for b in band_names}
+
+    for i in range(n_windows):
+        start = i * window_samples
+        end = min(start + window_samples, len(arr))
+        segment = arr[start:end]
+        if len(segment) < 32:
+            continue
+        freqs, psd = signal.welch(segment, fs=sample_rate, nperseg=min(64, len(segment)))
+        time_labels.append(round(i * window_sec, 2))
+        for name, (low, high) in BANDS.items():
+            mask = (freqs >= low) & (freqs <= high)
+            power = float(np.trapz(psd[mask], freqs[mask])) if mask.any() else 0.0
+            heatmap[name].append(power)
+            all_powers[name].append(power)
+
+    anomalies = {b: [] for b in band_names}
+    for b in band_names:
+        vals = np.array(all_powers[b])
+        if len(vals) == 0:
+            continue
+        mean = np.mean(vals)
+        std = np.std(vals)
+        threshold = mean + 2 * std
+        for i, v in enumerate(heatmap[b]):
+            anomalies[b].append(bool(v > threshold and std > 0))
+
+    return {
+        'timeLabels': time_labels,
+        'bandNames': band_names,
+        'heatmap': heatmap,
+        'anomalies': anomalies,
+        'windowSec': window_sec,
+    }
+
 def compute_correlation(target_channel: str, all_data: dict, sample_rate: int) -> dict:
     target_data = np.array(all_data[target_channel])
     correlations = []
