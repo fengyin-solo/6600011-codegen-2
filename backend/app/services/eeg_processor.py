@@ -1,6 +1,8 @@
 import numpy as np
 from scipy import signal
 
+_trapz = getattr(np, 'trapezoid', None) or np.trapz
+
 CHANNELS = ['Fp1','Fp2','F3','F4','C3','C4','P3','P4','O1','O2']
 SAMPLE_RATE = 256
 BANDS = {'delta': (0.5,4), 'theta': (4,8), 'alpha': (8,13), 'beta': (13,30), 'gamma': (30,100)}
@@ -14,11 +16,12 @@ def generate_mock_eeg(duration_sec: float = 5.0) -> dict:
     return {'channels': CHANNELS, 'sample_rate': SAMPLE_RATE, 'data': data, 'time': t.tolist(), 'duration': duration_sec}
 
 def compute_band_power(channel_data: list, sample_rate: int) -> dict:
-    freqs, psd = signal.welch(channel_data, fs=sample_rate, nperseg=256)
+    arr = np.asarray(channel_data)
+    freqs, psd = signal.welch(arr, fs=sample_rate, nperseg=256)
     result = {}
     for name, (low, high) in BANDS.items():
         mask = (freqs >= low) & (freqs <= high)
-        result[name] = float(np.trapz(psd[mask], freqs[mask])) if mask.any() else 0.0
+        result[name] = float(_trapz(psd[mask], freqs[mask])) if mask.any() else 0.0
     return result
 
 def compute_spectrogram(channel_data: list, sample_rate: int) -> dict:
@@ -81,7 +84,7 @@ def compute_heatmap(channel_data: list, sample_rate: int, window_sec: float = 0.
         time_labels.append(round(i * window_sec, 2))
         for name, (low, high) in BANDS.items():
             mask = (freqs >= low) & (freqs <= high)
-            power = float(np.trapz(psd[mask], freqs[mask])) if mask.any() else 0.0
+            power = float(_trapz(psd[mask], freqs[mask])) if mask.any() else 0.0
             heatmap[name].append(power)
             all_powers[name].append(power)
 
